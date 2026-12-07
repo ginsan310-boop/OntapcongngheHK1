@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trạm Ôn Tập Siêu Trí Tuệ – Công Nghệ 6</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-slate: #0f172a;
+      --bg-card: #1e293b;
+      --emerald: #10b981;
+      --sky: #38bdf8;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background-color: var(--bg-slate);
+      color: #f1f5f9;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 88% 22%, rgba(56, 189, 248, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(245, 158, 11, 0.12) 0%, transparent 45%),
+        linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+    }
+
+    .font-display {
+      font-family: 'Nunito', 'Be Vietnam Pro', sans-serif;
+    }
+
+    /* Khung giao diện chính phát sáng dịu */
+    .station-panel {
+      background: linear-gradient(155deg, rgba(30, 41, 59, 0.94), rgba(15, 23, 42, 0.97));
+      border: 1.5px solid rgba(56, 189, 248, 0.28);
+      box-shadow:
+        0 18px 40px -10px rgba(2, 6, 23, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(14px);
+    }
+
+    /* Thẻ câu hỏi sáng rõ, tương phản cao */
+    .question-box {
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      color: #0f172a;
+      border: 2px solid rgba(56, 189, 248, 0.55);
+      box-shadow: 0 14px 34px -8px rgba(15, 23, 42, 0.65);
+    }
+
+    /* Nút bấm chính */
+    .btn-gradient-emerald {
+      background: linear-gradient(135deg, #10b981 0%, #059669 50%, #0ea5e9 100%);
+      box-shadow: 0 6px 22px rgba(16, 185, 129, 0.42);
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .btn-gradient-emerald:hover {
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: 0 10px 28px rgba(56, 189, 248, 0.55);
+    }
+    .btn-gradient-emerald:active {
+      transform: translateY(0) scale(0.99);
+    }
+
+    /* Thẻ đáp án A, B, C, D */
+    .answer-tile {
+      background: #ffffff;
+      color: #1e293b;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 3px 0 #cbd5e1;
+      transition: all 0.18s ease;
+    }
+    .answer-tile:hover:not(:disabled) {
+      border-color: #0284c7;
+      background: #f0f9ff;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 0 #38bdf8, 0 8px 18px rgba(56, 189, 248, 0.22);
+    }
+    .answer-tile:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 #38bdf8;
+    }
+
+    .answer-correct {
+      background: #ecfdf5 !important;
+      border-color: #10b981 !important;
+      color: #064e3b !important;
+      box-shadow: 0 4px 0 #10b981, 0 0 22px rgba(16, 185, 129, 0.35) !important;
+    }
+    .answer-wrong {
+      background: #fff1f2 !important;
+      border-color: #f43f5e !important;
+      color: #881337 !important;
+      box-shadow: 0 4px 0 #f43f5e, 0 0 22px rgba(244, 63, 94, 0.3) !important;
+    }
+    .answer-faded {
+      opacity: 0.55;
+    }
+
+    /* Nhịp sáng vàng cho trạm hiện tại */
+    @keyframes amberPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
+        transform: scale(1.06);
+      }
+      50% {
+        box-shadow: 0 0 14px 3px rgba(245, 158, 11, 0.9);
+        transform: scale(1.12);
+      }
+    }
+    .station-active {
+      animation: amberPulse 1.5s infinite;
+    }
+
+    /* Rung nhẹ khi trả lời sai */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .shake-box {
+      animation: gentleShake 0.38s ease-in-out;
+    }
+
+    /* Canvas pháo hoa chúc mừng */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Thanh cuộn tinh gọn */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #38bdf8;
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between selection:bg-amber-400 selection:text-slate-950">
+
+  <!-- Canvas hiệu ứng pháo hoa khi đạt thành tích tốt -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- ==================== THANH TIÊU ĐỀ TRÊN CÙNG ==================== -->
+  <header class="w-full border-b border-sky-400/20 bg-slate-950/85 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 via-sky-400 to-amber-400 flex items-center justify-center shadow-lg shadow-emerald-500/25 shrink-0">
+          <!-- Biểu tượng ngôi nhà tri thức & năng lượng -->
+          <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z" />
+          </svg>
+        </div>
+        <div>
+          <div class="font-display text-sm sm:text-base font-extrabold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-sky-300 to-amber-300 leading-tight">
+            TRẠM ÔN TẬP SIÊU TRÍ TUỆ
+          </div>
+          <div class="text-[11px] sm:text-xs text-slate-400 font-medium">
+            Công nghệ 6 • Kết nối tri thức với cuộc sống
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Huy hiệu thời gian không giới hạn -->
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">
+          <span>Thời gian:</span>
+          <strong class="text-sm leading-none">∞</strong>
+          <span>Không giới hạn</span>
+        </span>
+
+        <!-- Nút bật/tắt âm thanh -->
+        <button id="sound-btn" type="button" title="Bật hoặc tắt âm thanh"
+          class="p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-sky-300 transition flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+          <svg id="sound-on-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+          </svg>
+          <svg id="sound-off-icon" class="w-4 h-4 hidden text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+          </svg>
+          <span id="sound-text" class="hidden md:inline">Âm thanh: Bật</span>
+        </button>
+
+        <!-- Nút về trang chủ khi đang chơi -->
+        <button id="back-home-btn" type="button"
+          class="hidden px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer">
+          Trang chủ
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== NỘI DUNG CHÍNH ==================== -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-5 sm:py-8 flex flex-col justify-center">
+
+    <!-- 1. MÀN HÌNH CHÀO MỪNG (WELCOME SCREEN) -->
+    <section id="welcome-screen" class="station-panel rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+      <!-- Họa tiết trang trí nhẹ -->
+      <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-emerald-500/10 blur-2xl pointer-events-none"></div>
+      <div class="absolute -left-12 -bottom-12 w-56 h-56 rounded-full bg-sky-500/10 blur-2xl pointer-events-none"></div>
+
+      <div class="relative z-10 max-w-3xl mx-auto text-center">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/35 text-sky-300 text-xs sm:text-sm font-bold mb-4">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          TRẠM NĂNG LƯỢNG TRI THỨC ĐỜI SỐNG
+        </div>
+
+        <h1 class="font-display text-3xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-sky-200 to-amber-300 tracking-tight mb-3">
+          TRẠM ÔN TẬP SIÊU TRÍ TUỆ
+        </h1>
+        <p class="text-base sm:text-xl font-bold text-slate-100 mb-6">
+          Môn Công nghệ 6 – <span class="text-amber-300">Kết nối tri thức với cuộc sống</span>
+        </p>
+
+        <!-- 3 Huy hiệu chủ đề Công nghệ 6 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto mb-6">
+          <div class="flex items-center justify-center gap-2.5 px-4 py-3 rounded-2xl bg-sky-500/15 border border-sky-400/35 text-sky-200 font-bold text-sm shadow-sm">
+            <span class="text-xl">🏠</span>
+            <span>Nhà ở thông minh</span>
+          </div>
+          <div class="flex items-center justify-center gap-2.5 px-4 py-3 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 font-bold text-sm shadow-sm">
+            <span class="text-xl">🥗</span>
+            <span>Dinh dưỡng & Thực phẩm</span>
+          </div>
+          <div class="flex items-center justify-center gap-2.5 px-4 py-3 rounded-2xl bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold text-sm shadow-sm">
+            <span class="text-xl">👕</span>
+            <span>Trang phục</span>
+          </div>
+        </div>
+
+        <!-- Thông tin số câu & thời gian -->
+        <div class="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-5 py-2.5 rounded-2xl bg-slate-900/90 border border-slate-700/80 text-sm sm:text-base font-bold text-slate-200 mb-7">
+          <span class="text-emerald-400">⚡ 20 Trạm Câu Hỏi</span>
+          <span class="text-slate-600">•</span>
+          <span class="text-amber-300">Thời gian: Không giới hạn (∞)</span>
+        </div>
+
+        <!-- Khung nhập tên & chọn chế độ -->
+        <div class="max-w-md mx-auto bg-slate-900/80 border border-slate-700/80 rounded-2xl p-5 text-left space-y-4">
+          <div>
+            <label for="student-name" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              Tên người chơi / Nhóm học tập (Không bắt buộc)
+            </label>
+            <input id="student-name" type="text" maxlength="32" placeholder="Ví dụ: Minh Khôi 6A1 hoặc Nhóm 1..."
+              class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/25 outline-none text-slate-100 placeholder-slate-500 text-sm transition" />
+          </div>
+
+          <div>
+            <span class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+              Thứ tự trạm câu hỏi
+            </span>
+            <div class="grid grid-cols-2 gap-2.5">
+              <label class="cursor-pointer">
+                <input type="radio" name="quiz-order" value="sequential" checked class="peer sr-only" />
+                <div class="p-3 rounded-xl border border-slate-700 bg-slate-950/75 peer-checked:border-emerald-400 peer-checked:bg-emerald-500/15 peer-checked:text-emerald-200 text-slate-300 text-xs sm:text-sm font-bold text-center transition">
+                  📋 Theo thứ tự 1 → 20
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="quiz-order" value="random" class="peer sr-only" />
+                <div class="p-3 rounded-xl border border-slate-700 bg-slate-950/75 peer-checked:border-amber-400 peer-checked:bg-amber-500/15 peer-checked:text-amber-200 text-slate-300 text-xs sm:text-sm font-bold text-center transition">
+                  🔀 Xáo trộn ngẫu nhiên
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <button id="start-game-btn" type="button"
+            class="w-full py-4 px-6 rounded-2xl btn-gradient-emerald font-display text-base sm:text-lg font-black text-slate-950 tracking-wide flex items-center justify-center gap-2.5 cursor-pointer">
+            <span>🚀 BẮT ĐẦU KHÁM PHÁ</span>
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-400 mt-5">
+          Hỗ trợ bấm phím <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200">A B C D</kbd> hoặc <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200">1 2 3 4</kbd> để chọn đáp án, <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200">Enter</kbd> để sang trạm tiếp theo.
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. MÀN HÌNH CHƠI GAME (QUIZ SCREEN) -->
+    <section id="quiz-screen" class="hidden space-y-5">
+
+      <!-- Thanh trạng thái trên cùng & 20 nút trạm năng lượng -->
+      <div class="station-panel rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <!-- Tiến độ câu & Chế độ -->
+          <div class="flex items-center gap-2">
+            <span class="px-3.5 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-200 font-display font-extrabold text-sm sm:text-base">
+              Câu <span id="progress-current">1</span>/<span id="progress-total">20</span>
+            </span>
+            <span id="retry-badge" class="hidden px-3 py-1 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold">
+              🔧 Ôn tập câu sai
+            </span>
+          </div>
+
+          <!-- Điểm số, Combo & Nút mở danh sách nhanh -->
+          <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+            <span class="sm:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-bold">
+              ∞ Không giới hạn
+            </span>
+
+            <!-- Combo -->
+            <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/40">
+              <span class="text-sm">🔥</span>
+              <span class="text-xs text-amber-200 font-semibold">Combo:</span>
+              <span id="combo-badge" class="font-display font-black text-amber-300 text-sm">x1</span>
+              <span id="streak-count" class="text-[11px] text-amber-200/80">(0 đúng)</span>
+            </div>
+
+            <!-- Điểm số -->
+            <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40">
+              <span class="text-xs text-emerald-200 font-semibold">Điểm:</span>
+              <span id="score-value" class="font-display font-black text-emerald-300 text-base">0</span>
+            </div>
+
+            <!-- Nút bật/tắt bảng chọn nhanh danh sách câu -->
+            <button id="toggle-map-btn" type="button"
+              class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+              <span>🗺️</span>
+              <span class="hidden sm:inline">Danh sách trạm</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Thanh 20 nút trạm năng lượng trực quan -->
+        <div id="station-map-wrapper">
+          <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2">
+            <span class="font-semibold">BẢN ĐỒ 20 TRẠM NĂNG LƯỢNG (Bấm vào số trạm để chuyển nhanh)</span>
+            <span id="lit-stations-text" class="text-emerald-300 font-bold">0/20 Trạm đã thắp sáng</span>
+          </div>
+          <div id="station-nodes-grid" class="grid grid-cols-10 sm:grid-cols-20 gap-1.5">
+            <!-- Render bằng JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Khu vực thẻ câu hỏi sáng rõ -->
+      <div id="question-container" class="question-box rounded-3xl p-5 sm:p-8 transition-all">
+        <!-- Nhãn chủ đề & Số thứ tự câu gốc -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span id="topic-badge" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-sky-100 text-sky-800 border border-sky-300">
+            🏠 Chủ đề: Nhà ở
+          </span>
+          <span id="original-q-label" class="text-xs font-bold text-slate-500 bg-slate-200/80 px-3 py-1 rounded-lg">
+            Câu số 1 trong đề cương
+          </span>
+        </div>
+
+        <!-- Nội dung câu hỏi to rõ -->
+        <h2 id="question-prompt" class="text-lg sm:text-2xl font-extrabold text-slate-900 leading-relaxed mb-6">
+          Nội dung câu hỏi đang tải...
+        </h2>
+
+        <!-- 4 nút đáp án A, B, C, D dạng thẻ nổi trực quan -->
+        <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+          <!-- Render bằng JS -->
+        </div>
+
+        <!-- Hộp phản hồi tức thì & Giải thích kiến thức -->
+        <div id="feedback-panel" class="hidden mt-6 rounded-2xl p-4 sm:p-5 border-2 transition-all">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div id="feedback-heading" class="font-display text-lg sm:text-xl font-black flex items-center gap-2">
+                <!-- Tiêu đề đúng / sai -->
+              </div>
+              <p id="feedback-detail" class="text-sm sm:text-base text-slate-800 leading-relaxed">
+                <!-- Giải thích kiến thức -->
+              </p>
+            </div>
+
+            <button id="next-station-btn" type="button"
+              class="shrink-0 py-3.5 px-6 rounded-2xl btn-gradient-emerald font-display font-black text-slate-950 text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer">
+              <span id="next-station-label">Trạm tiếp theo →</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 3. MÀN HÌNH TỔNG KẾT (SUMMARY SCREEN) -->
+    <section id="summary-screen" class="hidden space-y-6">
+      <div class="station-panel rounded-3xl p-6 sm:p-9 text-center relative overflow-hidden">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-extrabold uppercase tracking-wider mb-3">
+          🎉 HOÀN THÀNH CHINH PHỤC TRẠM TRI THỨC
+        </div>
+
+        <h2 class="font-display text-2xl sm:text-4xl font-black text-white mb-2">
+          CHÚC MỪNG <span id="summary-player-name" class="text-emerald-300">NHÀ THÁM HIỂM</span>!
+        </h2>
+
+        <!-- Thẻ Danh hiệu đạt được -->
+        <div class="my-5 inline-flex flex-col items-center justify-center px-7 py-5 rounded-3xl bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-amber-400/50 shadow-xl shadow-amber-500/10">
+          <div id="medal-emoji" class="text-5xl mb-1.5">🏆</div>
+          <div class="text-[11px] uppercase tracking-widest text-slate-400 font-bold">Danh hiệu đạt được</div>
+          <div id="medal-title" class="font-display text-xl sm:text-2xl font-black text-amber-300 mt-0.5">
+            BẬC THẦY SIÊU TRÍ TUỆ CÔNG NGHỆ 6
+          </div>
+          <p id="medal-subtitle" class="text-xs sm:text-sm text-slate-300 mt-1.5 max-w-md">
+            Xuất sắc! Em đã nắm vững kiến thức cả 3 chủ đề: Nhà ở, Dinh dưỡng và Trang phục.
+          </p>
+        </div>
+
+        <!-- Thống kê kết quả -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl mx-auto my-6">
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4">
+            <div class="text-xs text-slate-400 font-semibold">Tổng điểm</div>
+            <div id="final-score" class="font-display text-2xl sm:text-3xl font-black text-emerald-300 mt-1">0</div>
+          </div>
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4">
+            <div class="text-xs text-slate-400 font-semibold">Số câu đúng</div>
+            <div id="final-correct" class="font-display text-2xl sm:text-3xl font-black text-sky-300 mt-1">0/20</div>
+          </div>
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4">
+            <div class="text-xs text-slate-400 font-semibold">Tỉ lệ chính xác</div>
+            <div id="final-accuracy" class="font-display text-2xl sm:text-3xl font-black text-amber-300 mt-1">0%</div>
+          </div>
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4">
+            <div class="text-xs text-slate-400 font-semibold">Chuỗi đúng dài nhất</div>
+            <div id="final-streak" class="font-display text-2xl sm:text-3xl font-black text-rose-300 mt-1">0</div>
+          </div>
+        </div>
+
+        <!-- Nút hành động -->
+        <div class="flex flex-wrap items-center justify-center gap-3.5 mt-6">
+          <button id="retry-wrong-btn" type="button"
+            class="hidden py-3.5 px-6 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-black text-sm sm:text-base shadow-lg shadow-amber-500/30 transition flex items-center gap-2 cursor-pointer">
+            <span>🔧 Ôn lại các câu làm sai (<span id="wrong-total-span">0</span>)</span>
+          </button>
+
+          <button id="replay-all-btn" type="button"
+            class="py-3.5 px-6 rounded-2xl btn-gradient-emerald text-slate-950 font-display font-black text-sm sm:text-base flex items-center gap-2 cursor-pointer">
+            <span>🔄 Chơi lại toàn bộ 20 câu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bảng xem lại chi tiết bài làm -->
+      <div class="station-panel rounded-3xl p-5 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h3 class="font-display text-lg sm:text-xl font-extrabold text-sky-300 flex items-center gap-2">
+            <span>📖</span> BẢNG TỔNG HỢP KIẾN THỨC ĐÃ ÔN
+          </h3>
+          <div class="flex items-center gap-2 text-xs">
+            <button id="show-all-review-btn" type="button" class="px-3 py-1.5 rounded-xl bg-sky-500/20 text-sky-200 border border-sky-400/40 font-bold cursor-pointer">
+              Tất cả câu
+            </button>
+            <button id="show-wrong-review-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 hover:border-rose-400/50 font-bold cursor-pointer">
+              Chỉ câu làm sai
+            </button>
+          </div>
+        </div>
+
+        <div id="review-cards-container" class="space-y-3 max-h-[500px] overflow-y-auto pr-1">
+          <!-- Render bằng JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Chân trang -->
+  <footer class="w-full border-t border-slate-800/80 py-3 px-4 text-center text-xs text-slate-400">
+    Trạm Ôn Tập Siêu Trí Tuệ • Môn Công nghệ 6 – Bộ sách Kết nối tri thức với cuộc sống
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. DỮ LIỆU CHÍNH XÁC TUYỆT ĐỐI 20 CÂU HỎI CÔNG NGHỆ 6
+    // =========================================================================
+    const QUESTIONS_BANK = [
+      {
+        id: 1,
+        topic: "Nhà ở",
+        question: "Nội dung nào thể hiện đúng vai trò của nhà ở?",
+        options: {
+          A: "Chỉ dùng để chứa đồ đạc.",
+          B: "Bảo vệ con người và đáp ứng nhu cầu sinh hoạt, nghỉ ngơi.",
+          C: "Chỉ phục vụ sản xuất hàng hóa.",
+          D: "Chỉ dùng để kinh doanh."
+        },
+        answer: "B",
+        explanation: "Nhà ở giúp bảo vệ con người trước tác động của thiên nhiên, môi trường và đáp ứng các nhu cầu sinh hoạt, nghỉ ngơi hằng ngày của gia đình."
+      },
+      {
+        id: 2,
+        topic: "Nhà ở",
+        question: "Vì sao nhà sàn phù hợp với một số khu vực miền núi?",
+        options: {
+          A: "Không cần mái che.",
+          B: "Không cần kết cấu chịu lực.",
+          C: "Có sàn cao, giúp hạn chế ẩm thấp và thú dữ.",
+          D: "Có nền thấp hơn mặt đất."
+        },
+        answer: "C",
+        explanation: "Nhà sàn có phần sàn dựng cao trên các cột giúp tránh ẩm ướt từ mặt đất và phòng tránh thú dữ ở vùng rừng núi."
+      },
+      {
+        id: 3,
+        topic: "Nhà ở",
+        question: "Vật liệu nào thường được sử dụng để liên kết các viên gạch khi xây tường?",
+        options: {
+          A: "Vữa xây.",
+          B: "Vải.",
+          C: "Giấy.",
+          D: "Cao su."
+        },
+        answer: "A",
+        explanation: "Vữa xây (trộn từ xi măng, cát và nước) dùng để gắn kết các viên gạch lại với nhau tạo thành khối tường vững chắc."
+      },
+      {
+        id: 4,
+        topic: "Nhà ở",
+        question: "Trình tự các bước chính trong xây dựng nhà ở là gì?",
+        options: {
+          A: "Thi công – chuẩn bị – hoàn thiện.",
+          B: "Hoàn thiện – thi công – chuẩn bị.",
+          C: "Thi công – hoàn thiện – chuẩn bị.",
+          D: "Chuẩn bị – thi công – hoàn thiện."
+        },
+        answer: "D",
+        explanation: "Quy trình xây dựng nhà ở gồm 3 bước chính theo thứ tự: Chuẩn bị (thiết kế, vật liệu) → Thi công (móng, khung, tường, mái) → Hoàn thiện (trát, sơn, lắp thiết bị)."
+      },
+      {
+        id: 5,
+        topic: "Nhà ở",
+        question: "Thiết bị nào trong ngôi nhà thông minh giúp phát hiện nguy cơ cháy?",
+        options: {
+          A: "Tủ đựng quần áo.",
+          B: "Cảm biến khói.",
+          C: "Bàn ăn.",
+          D: "Giá sách."
+        },
+        answer: "B",
+        explanation: "Cảm biến khói giúp phát hiện sớm khói bất thường và phát tín hiệu cảnh báo nguy cơ cháy nổ trong ngôi nhà thông minh."
+      },
+      {
+        id: 6,
+        topic: "Nhà ở",
+        question: "Hệ thống chiếu sáng tự tắt khi phòng không có người thể hiện đặc điểm nào?",
+        options: {
+          A: "Tăng mức tiêu thụ điện.",
+          B: "Không có khả năng tự động.",
+          C: "Tiết kiệm năng lượng.",
+          D: "Giảm tính tiện nghi."
+        },
+        answer: "C",
+        explanation: "Việc tự động ngắt đèn khi không có người sử dụng giúp tránh lãng phí điện năng, thể hiện đặc điểm tiết kiệm năng lượng của nhà thông minh."
+      },
+      {
+        id: 7,
+        topic: "Thực phẩm & Dinh dưỡng",
+        question: "Chất đạm có vai trò chủ yếu nào đối với cơ thể?",
+        options: {
+          A: "Tham gia cấu tạo và giúp cơ thể phát triển.",
+          B: "Chỉ giúp tạo màu sắc cho món ăn.",
+          C: "Thay thế hoàn toàn các chất dinh dưỡng khác.",
+          D: "Chỉ tạo cảm giác no."
+        },
+        answer: "A",
+        explanation: "Chất đạm (protein) là nguyên liệu chủ yếu để xây dựng tế bào, giúp cơ thể tăng trưởng, phát triển và tái tạo mô."
+      },
+      {
+        id: 8,
+        topic: "Thực phẩm & Dinh dưỡng",
+        question: "Nhóm thực phẩm nào giàu chất đạm?",
+        options: {
+          A: "Gạo, khoai, bánh mì.",
+          B: "Cam, bưởi, táo.",
+          C: "Cà rốt, rau cải, cà chua.",
+          D: "Thịt gà, cá, trứng."
+        },
+        answer: "D",
+        explanation: "Thịt gà, cá, trứng, sữa và các loại đậu là nhóm thực phẩm cung cấp dồi dào chất đạm cho cơ thể."
+      },
+      {
+        id: 9,
+        topic: "Thực phẩm & Dinh dưỡng",
+        question: "Chất béo có vai trò nào sau đây?",
+        options: {
+          A: "Chỉ làm tăng mùi vị thức ăn.",
+          B: "Không cung cấp năng lượng.",
+          C: "Cung cấp năng lượng và góp phần bảo vệ cơ thể.",
+          D: "Thay thế tất cả các nhóm chất khác."
+        },
+        answer: "C",
+        explanation: "Chất béo giúp cung cấp năng lượng dự trữ, giữ ấm, bảo vệ cơ thể và hỗ trợ hấp thu một số vitamin (A, D, E, K)."
+      },
+      {
+        id: 10,
+        topic: "Thực phẩm & Dinh dưỡng",
+        question: "Chất dinh dưỡng nào cung cấp năng lượng chủ yếu cho các hoạt động của cơ thể?",
+        options: {
+          A: "Vitamin và chất khoáng.",
+          B: "Chất bột, đường.",
+          C: "Chất đạm.",
+          D: "Chất béo."
+        },
+        answer: "B",
+        explanation: "Chất bột, đường (carbohydrate) là nguồn cung cấp năng lượng chủ yếu cho mọi hoạt động sống và vận động hằng ngày của cơ thể."
+      },
+      {
+        id: 11,
+        topic: "Thực phẩm & Dinh dưỡng",
+        question: "Phương pháp bảo quản nào làm giảm lượng nước trong thực phẩm để hạn chế sự phát triển của vi khuẩn?",
+        options: {
+          A: "Làm lạnh.",
+          B: "Đông lạnh.",
+          C: "Luộc.",
+          D: "Làm khô."
+        },
+        answer: "D",
+        explanation: "Làm khô (phơi nắng hoặc sấy) giúp làm bay hơi nước trong thực phẩm, khiến vi khuẩn và nấm mốc không thể phát triển."
+      },
+      {
+        id: 12,
+        topic: "Thực phẩm & Dinh dưỡng",
+        question: "Món rau xà lách trộn dầu giấm được chế biến theo phương pháp nào?",
+        options: {
+          A: "Không sử dụng nhiệt.",
+          B: "Luộc.",
+          C: "Rán.",
+          D: "Nướng."
+        },
+        answer: "A",
+        explanation: "Trộn dầu giấm là phương pháp chế biến thực phẩm không sử dụng nhiệt, giữ được độ tươi giòn và vitamin tự nhiên của rau."
+      },
+      {
+        id: 13,
+        topic: "Thực phẩm & Dinh dưỡng",
+        question: "Khi bảo quản thịt sống và thức ăn đã nấu chín, cần thực hiện việc nào?",
+        options: {
+          A: "Đặt chung trong một hộp không đậy nắp.",
+          B: "Để riêng, che đậy và bảo quản lạnh phù hợp.",
+          C: "Để tất cả ngoài trời.",
+          D: "Dùng chung dụng cụ chưa rửa sạch."
+        },
+        answer: "B",
+        explanation: "Cần để riêng thực phẩm sống và thức ăn chín, đậy kín và bảo quản lạnh đúng cách để tránh nhiễm khuẩn chéo."
+      },
+      {
+        id: 14,
+        topic: "Thực phẩm & Dinh dưỡng",
+        question: "Vì sao cần rửa tay và vệ sinh dụng cụ trước khi chế biến thực phẩm?",
+        options: {
+          A: "Để tăng khối lượng thực phẩm.",
+          B: "Để không cần bảo quản thực phẩm.",
+          C: "Để hạn chế vi khuẩn, chất bẩn xâm nhập và bảo vệ sức khỏe.",
+          D: "Để thay thế việc nấu chín thực phẩm."
+        },
+        answer: "C",
+        explanation: "Rửa tay và vệ sinh dụng cụ sạch sẽ giúp ngăn ngừa vi khuẩn, bụi bẩn bám vào thức ăn, bảo đảm an toàn vệ sinh thực phẩm."
+      },
+      {
+        id: 15,
+        topic: "Thực phẩm & Dinh dưỡng",
+        question: "Thực đơn bữa tối nào phù hợp với yêu cầu đủ bốn nhóm chất dinh dưỡng?",
+        options: {
+          A: "Cơm, cá kho, rau xào có dầu ăn, canh bí.",
+          B: "Cơm, khoai luộc, bánh mì.",
+          C: "Thịt luộc, cá hấp, trứng luộc.",
+          D: "Rau luộc, dưa chuột, cam."
+        },
+        answer: "A",
+        explanation: "Bữa ăn có cơm (chất bột đường), cá kho (chất đạm), dầu ăn (chất béo), rau và bí (vitamin, chất khoáng) bảo đảm đủ 4 nhóm chất dinh dưỡng."
+      },
+      {
+        id: 16,
+        topic: "Thực phẩm & Dinh dưỡng",
+        question: "Khi xây dựng thực đơn cho gia đình, cần chú ý điều gì?",
+        options: {
+          A: "Chỉ chọn món ăn đắt tiền.",
+          B: "Chỉ chọn món nhiều chất béo.",
+          C: "Chỉ chọn món yêu thích của một người.",
+          D: "Cân đối các nhóm chất và phù hợp với các thành viên."
+        },
+        answer: "D",
+        explanation: "Thực đơn hợp lí cần cân đối đầy đủ các nhóm chất dinh dưỡng và phù hợp với độ tuổi, sở thích, tình trạng sức khỏe của mọi thành viên."
+      },
+      {
+        id: 17,
+        topic: "Trang phục",
+        question: "Nhãn áo ghi “100% viscose” cho biết áo được làm từ loại vải nào?",
+        options: {
+          A: "Vải sợi pha.",
+          B: "Vải sợi tổng hợp.",
+          C: "Vải sợi nhân tạo.",
+          D: "Vải sợi thiên nhiên."
+        },
+        answer: "C",
+        explanation: "Sợi viscose (cùng với acetate) thuộc nhóm vải sợi nhân tạo, được chế biến từ nguyên liệu tự nhiên giàu cellulose."
+      },
+      {
+        id: 18,
+        topic: "Trang phục",
+        question: "Nhãn áo ghi “100% polyester” cho biết áo được làm từ loại vải nào?",
+        options: {
+          A: "Vải sợi tổng hợp.",
+          B: "Vải sợi nhân tạo.",
+          C: "Vải sợi pha.",
+          D: "Vải sợi thiên nhiên."
+        },
+        answer: "A",
+        explanation: "Sợi polyester (cùng với nylon) thuộc nhóm vải sợi tổng hợp, được tổng hợp hóa học từ than đá và dầu mỏ."
+      },
+      {
+        id: 19,
+        topic: "Trang phục",
+        question: "Vải sợi thiên nhiên có đặc điểm nào theo nội dung bài học?",
+        options: {
+          A: "Độ hút ẩm thấp, mặc không thoáng mát.",
+          B: "Hút ẩm cao, mặc thoáng mát, dễ bị nhàu.",
+          C: "Không hút ẩm và không bị nhàu.",
+          D: "Có nguồn gốc từ nguyên liệu tổng hợp."
+        },
+        answer: "B",
+        explanation: "Vải sợi thiên nhiên (bông, tơ tằm, lanh...) có độ hút ẩm cao nên mặc rất thoáng mát nhưng dễ bị nhàu và lâu khô."
+      },
+      {
+        id: 20,
+        topic: "Trang phục",
+        question: "Nguồn nguyên liệu chủ yếu để sản xuất vải sợi nhân tạo là gì?",
+        options: {
+          A: "Kim loại.",
+          B: "Cát và đá.",
+          C: "Sợi bông có sẵn trong tự nhiên.",
+          D: "Nguyên liệu giàu cellulose như gỗ, tre, nứa."
+        },
+        answer: "D",
+        explanation: "Vải sợi nhân tạo được sản xuất từ các nguyên liệu tự nhiên giàu chất cellulose như gỗ, tre, nứa qua quá trình chế biến hóa học."
+      }
+    ];
+
+    // =========================================================================
+    // 2. BỘ TỔNG HỢP ÂM THANH WEB AUDIO API (TỰ TẠO ÂM THANH VUI NHỘN)
+    // =========================================================================
+    class AudioFX {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      }
+
+      tone(freq, type, duration, delay = 0, gainVal = 0.14) {
+        if (!this.enabled) return;
+        this.ensureContext();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      click() {
+        this.tone(580, "sine", 0.07, 0, 0.09);
+      }
+
+      correct(streak = 1) {
+        const boost = Math.min(streak * 22, 140);
+        this.tone(523.25 + boost, "triangle", 0.14, 0, 0.15);
+        this.tone(659.25 + boost, "triangle", 0.14, 0.07, 0.15);
+        this.tone(783.99 + boost, "sine", 0.26, 0.14, 0.17);
+      }
+
+      wrong() {
+        this.tone(240, "sawtooth", 0.16, 0, 0.11);
+        this.tone(180, "sawtooth", 0.25, 0.11, 0.11);
+      }
+
+      fanfare() {
+        const melody = [523.25, 659.25, 783.99, 1046.5];
+        melody.forEach((f, idx) => {
+          this.tone(f, "triangle", 0.24, idx * 0.1, 0.16);
+        });
+      }
+    }
+
+    const audio = new AudioFX();
+
+    // =========================================================================
+    // 3. TRẠNG THÁI TRÒ CHƠI (GAME STATE)
+    // =========================================================================
+    const gameState = {
+      playerName: "Nhà Thám Hiểm",
+      questions: [],
+      answersRecord: {}, // Lưu theo index: { selected: 'A', isCorrect: true }
+      currentIdx: 0,
+      score: 0,
+      streak: 0,
+      maxStreak: 0,
+      isRetryWrongMode: false,
+      mapVisible: true
+    };
+
+    // =========================================================================
+    // 4. THAM CHIẾU PHẦN TỬ GIAO DIỆN (DOM)
+    // =========================================================================
+    const welcomeScreen = document.getElementById("welcome-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const summaryScreen = document.getElementById("summary-screen");
+
+    const studentNameInput = document.getElementById("student-name");
+    const startGameBtn = document.getElementById("start-game-btn");
+    const backHomeBtn = document.getElementById("back-home-btn");
+
+    const soundBtn = document.getElementById("sound-btn");
+    const soundOnIcon = document.getElementById("sound-on-icon");
+    const soundOffIcon = document.getElementById("sound-off-icon");
+    const soundText = document.getElementById("sound-text");
+
+    const progressCurrent = document.getElementById("progress-current");
+    const progressTotal = document.getElementById("progress-total");
+    const retryBadge = document.getElementById("retry-badge");
+    const comboBadge = document.getElementById("combo-badge");
+    const streakCount = document.getElementById("streak-count");
+    const scoreValue = document.getElementById("score-value");
+    const toggleMapBtn = document.getElementById("toggle-map-btn");
+    const stationMapWrapper = document.getElementById("station-map-wrapper");
+    const litStationsText = document.getElementById("lit-stations-text");
+    const stationNodesGrid = document.getElementById("station-nodes-grid");
+
+    const questionContainer = document.getElementById("question-container");
+    const topicBadge = document.getElementById("topic-badge");
+    const originalQLabel = document.getElementById("original-q-label");
+    const questionPrompt = document.getElementById("question-prompt");
+    const optionsGrid = document.getElementById("options-grid");
+    const feedbackPanel = document.getElementById("feedback-panel");
+    const feedbackHeading = document.getElementById("feedback-heading");
+    const feedbackDetail = document.getElementById("feedback-detail");
+    const nextStationBtn = document.getElementById("next-station-btn");
+    const nextStationLabel = document.getElementById("next-station-label");
+
+    // Summary DOM
+    const summaryPlayerName = document.getElementById("summary-player-name");
+    const medalEmoji = document.getElementById("medal-emoji");
+    const medalTitle = document.getElementById("medal-title");
+    const medalSubtitle = document.getElementById("medal-subtitle");
+    const finalScore = document.getElementById("final-score");
+    const finalCorrect = document.getElementById("final-correct");
+    const finalAccuracy = document.getElementById("final-accuracy");
+    const finalStreak = document.getElementById("final-streak");
+    const retryWrongBtn = document.getElementById("retry-wrong-btn");
+    const wrongTotalSpan = document.getElementById("wrong-total-span");
+    const replayAllBtn = document.getElementById("replay-all-btn");
+    const reviewCardsContainer = document.getElementById("review-cards-container");
+    const showAllReviewBtn = document.getElementById("show-all-review-btn");
+    const showWrongReviewBtn = document.getElementById("show-wrong-review-btn");
+
+    // =========================================================================
+    // 5. CÁC HÀM XỬ LÝ LOGIC TRÒ CHƠI
+    // =========================================================================
+    function shuffleList(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getComboMultiplier(streak) {
+      if (streak >= 5) return 3;
+      if (streak >= 2) return 2;
+      return 1;
+    }
+
+    function getTopicStyle(topic) {
+      if (topic === "Nhà ở") {
+        return {
+          icon: "🏠",
+          classes: "bg-sky-100 text-sky-900 border-sky-300"
+        };
+      }
+      if (topic === "Thực phẩm & Dinh dưỡng") {
+        return {
+          icon: "🥗",
+          classes: "bg-emerald-100 text-emerald-900 border-emerald-300"
+        };
+      }
+      return {
+        icon: "👕",
+        classes: "bg-amber-100 text-amber-900 border-amber-300"
+      };
+    }
+
+    function switchView(view) {
+      welcomeScreen.classList.add("hidden");
+      quizScreen.classList.add("hidden");
+      summaryScreen.classList.add("hidden");
+
+      if (view === "welcome") {
+        welcomeScreen.classList.remove("hidden");
+        backHomeBtn.classList.add("hidden");
+      } else if (view === "quiz") {
+        quizScreen.classList.remove("hidden");
+        backHomeBtn.classList.remove("hidden");
+      } else if (view === "summary") {
+        summaryScreen.classList.remove("hidden");
+        backHomeBtn.classList.remove("hidden");
+      }
+    }
+
+    // Khởi động lượt chơi
+    function initGame(customQuestionList = null, isRetryWrong = false) {
+      audio.click();
+
+      const inputName = studentNameInput.value.trim();
+      gameState.playerName = inputName || "Nhà Thám Hiểm";
+      gameState.isRetryWrongMode = isRetryWrong;
+
+      const selectedOrder = document.querySelector('input[name="quiz-order"]:checked')?.value || "sequential";
+
+      if (customQuestionList) {
+        gameState.questions = customQuestionList;
+      } else {
+        gameState.questions = selectedOrder === "random"
+          ? shuffleList(QUESTIONS_BANK)
+          : [...QUESTIONS_BANK];
+      }
+
+      gameState.answersRecord = {};
+      gameState.currentIdx = 0;
+      gameState.score = 0;
+      gameState.streak = 0;
+      gameState.maxStreak = 0;
+
+      if (isRetryWrong) {
+        retryBadge.classList.remove("hidden");
+      } else {
+        retryBadge.classList.add("hidden");
+      }
+
+      progressTotal.textContent = gameState.questions.length;
+      updateHeaderStats();
+      renderStationNodes();
+      renderQuestion();
+      switchView("quiz");
+    }
+
+    // Cập nhật điểm, combo & số trạm đã thắp sáng
+    function updateHeaderStats() {
+      const mult = getComboMultiplier(gameState.streak);
+      comboBadge.textContent = `x${mult}`;
+      streakCount.textContent = `(${gameState.streak} đúng)`;
+      scoreValue.textContent = gameState.score.toLocaleString("vi-VN");
+
+      const total = gameState.questions.length;
+      const correctCount = Object.values(gameState.answersRecord).filter(r => r.isCorrect).length;
+      litStationsText.textContent = `${correctCount}/${total} Trạm đã thắp sáng`;
+    }
+
+    // Vẽ thanh 20 nút trạm năng lượng trực quan
+    function renderStationNodes() {
+      stationNodesGrid.innerHTML = "";
+      const total = gameState.questions.length;
+
+      stationNodesGrid.className = total <= 10
+        ? "grid grid-cols-5 sm:grid-cols-10 gap-2"
+        : "grid grid-cols-10 sm:grid-cols-20 gap-1.5";
+
+      for (let i = 0; i < total; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const rec = gameState.answersRecord[i];
+        const isCurrent = i === gameState.currentIdx;
+
+        let cls = "h-8 rounded-xl font-display font-extrabold text-xs flex items-center justify-center border transition-all cursor-pointer ";
+
+        if (rec) {
+          if (rec.isCorrect) {
+            cls += "bg-emerald-500 text-slate-950 border-emerald-300 shadow-[0_0_10px_rgba(16,185,129,0.5)]";
+          } else {
+            cls += "bg-rose-500 text-white border-rose-300 shadow-[0_0_10px_rgba(244,63,94,0.45)]";
+          }
+        } else if (isCurrent) {
+          cls += "bg-amber-400 text-slate-950 border-amber-200 station-active";
+        } else {
+          cls += "bg-slate-800/90 text-slate-300 border-slate-700 hover:border-sky-400";
+        }
+
+        if (isCurrent && rec) {
+          cls += " ring-2 ring-amber-300 ring-offset-2 ring-offset-slate-900";
+        }
+
+        btn.className = cls;
+        btn.textContent = i + 1;
+        btn.title = `Chuyển tới Trạm ${i + 1}`;
+        btn.addEventListener("click", () => {
+          audio.click();
+          gameState.currentIdx = i;
+          renderQuestion();
+        });
+
+        stationNodesGrid.appendChild(btn);
+      }
+    }
+
+    // Hiển thị câu hỏi hiện tại
+    function renderQuestion() {
+      const idx = gameState.currentIdx;
+      const q = gameState.questions[idx];
+      const existingRecord = gameState.answersRecord[idx];
+
+      progressCurrent.textContent = idx + 1;
+
+      const tStyle = getTopicStyle(q.topic);
+      topicBadge.className = `inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold border ${tStyle.classes}`;
+      topicBadge.innerHTML = `<span>${tStyle.icon}</span><span>Chủ đề: ${q.topic}</span>`;
+
+      originalQLabel.textContent = `Câu số ${q.id}`;
+      questionPrompt.textContent = q.question;
+      questionContainer.classList.remove("shake-box");
+
+      // Render 4 phương án A, B, C, D
+      optionsGrid.innerHTML = "";
+      const keys = ["A", "B", "C", "D"];
+
+      keys.forEach((key) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.key = key;
+        btn.className = "answer-tile w-full text-left p-4 sm:p-5 rounded-2xl flex items-start gap-3.5 cursor-pointer group";
+
+        btn.innerHTML = `
+          <span class="letter-pill w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 group-hover:bg-sky-500 group-hover:text-white border border-slate-300 flex items-center justify-center font-display font-black text-base text-slate-800 shrink-0 transition">
+            ${key}
+          </span>
+          <span class="text-base sm:text-lg font-bold leading-snug pt-1">
+            ${q.options[key]}
+          </span>
+        `;
+
+        btn.addEventListener("click", () => handleChooseOption(key));
+        optionsGrid.appendChild(btn);
+      });
+
+      // Cập nhật chữ nút tiếp theo
+      const answeredCount = Object.keys(gameState.answersRecord).length;
+      const total = gameState.questions.length;
+      if (idx === total - 1 || answeredCount === total) {
+        nextStationLabel.textContent = answeredCount === total
+          ? "Xem bảng tổng kết →"
+          : "Tới câu chưa làm →";
+      } else {
+        nextStationLabel.textContent = "Trạm tiếp theo →";
+      }
+
+      // Nếu câu này đã trả lời trước đó (khi bấm nhảy qua danh sách trạm)
+      if (existingRecord) {
+        applyAnsweredVisuals(q, existingRecord.selected, existingRecord.isCorrect, false);
+      } else {
+        feedbackPanel.classList.add("hidden");
+      }
+
+      renderStationNodes();
+    }
+
+    // Xử lý khi học sinh chọn đáp án
+    function handleChooseOption(selectedKey) {
+      const idx = gameState.currentIdx;
+      if (gameState.answersRecord[idx]) return; // Khóa nếu đã trả lời
+
+      const q = gameState.questions[idx];
+      const isCorrect = selectedKey === q.answer;
+
+      let earnedPoints = 0;
+      let currentMult = 1;
+
+      if (isCorrect) {
+        gameState.streak += 1;
+        if (gameState.streak > gameState.maxStreak) {
+          gameState.maxStreak = gameState.streak;
+        }
+        currentMult = getComboMultiplier(gameState.streak);
+        earnedPoints = 100 * currentMult;
+        gameState.score += earnedPoints;
+        audio.correct(gameState.streak);
+      } else {
+        gameState.streak = 0;
+        audio.wrong();
+        questionContainer.classList.add("shake-box");
+      }
+
+      gameState.answersRecord[idx] = {
+        selected: selectedKey,
+        isCorrect,
+        earnedPoints,
+        currentMult
+      };
+
+      applyAnsweredVisuals(q, selectedKey, isCorrect, true);
+      updateHeaderStats();
+      renderStationNodes();
+    }
+
+    // Hiển thị trạng thái màu sắc & hộp giải thích sau khi chọn
+    function applyAnsweredVisuals(q, selectedKey, isCorrect, isFreshAnswer) {
+      const rec = gameState.answersRecord[gameState.currentIdx];
+      const buttons = optionsGrid.querySelectorAll("button");
+
+      buttons.forEach((btn) => {
+        btn.disabled = true;
+        const k = btn.dataset.key;
+        const pill = btn.querySelector(".letter-pill");
+
+        if (k === q.answer) {
+          btn.classList.add("answer-correct");
+          pill.className = "letter-pill w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-display font-black text-base shrink-0";
+          pill.textContent = "✓";
+        } else if (k === selectedKey && !isCorrect) {
+          btn.classList.add("answer-wrong");
+          pill.className = "letter-pill w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-rose-500 text-white flex items-center justify-center font-display font-black text-base shrink-0";
+          pill.textContent = "✕";
+        } else {
+          btn.classList.add("answer-faded");
+        }
+      });
+
+      if (isCorrect) {
+        feedbackPanel.className = "mt-6 rounded-2xl p-4 sm:p-5 border-2 border-emerald-400 bg-emerald-50 transition-all";
+        feedbackHeading.className = "font-display text-lg sm:text-xl font-black text-emerald-800 flex flex-wrap items-center gap-2";
+        const bonusTag = rec && rec.earnedPoints
+          ? `<span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-200 text-emerald-900">+${rec.earnedPoints} điểm${rec.currentMult > 1 ? ` (Combo x${rec.currentMult})` : ""}</span>`
+          : "";
+        feedbackHeading.innerHTML = `<span>🌟 CHÍNH XÁC! TRẠM ĐÃ SÁNG ĐÈN!</span> ${bonusTag}`;
+      } else {
+        feedbackPanel.className = "mt-6 rounded-2xl p-4 sm:p-5 border-2 border-rose-400 bg-rose-50 transition-all";
+        feedbackHeading.className = "font-display text-lg sm:text-xl font-black text-rose-800 flex flex-wrap items-center gap-2";
+        feedbackHeading.innerHTML = `<span>💡 CHƯA CHÍNH XÁC RỒI!</span> <span class="text-xs px-2.5 py-0.5 rounded-full bg-rose-200 text-rose-900">Đáp án đúng là ${q.answer}</span>`;
+      }
+
+      feedbackDetail.innerHTML = `<strong class="text-slate-900">Giải thích kiến thức:</strong> ${q.explanation}`;
+      feedbackPanel.classList.remove("hidden");
+
+      const total = gameState.questions.length;
+      const answeredCount = Object.keys(gameState.answersRecord).length;
+      if (answeredCount === total) {
+        nextStationLabel.textContent = "Hoàn thành & Xem tổng kết →";
+      } else if (gameState.currentIdx === total - 1) {
+        nextStationLabel.textContent = "Tới trạm chưa trả lời →";
+      } else {
+        nextStationLabel.textContent = "Trạm tiếp theo →";
+      }
+    }
+
+    // Chuyển trạm tiếp theo hoặc sang màn hình tổng kết
+    function goToNextStation() {
+      if (!gameState.answersRecord[gameState.currentIdx]) return;
+      audio.click();
+
+      const total = gameState.questions.length;
+      const answeredCount = Object.keys(gameState.answersRecord).length;
+
+      // Nếu đã làm xong tất cả các trạm -> mở bảng tổng kết
+      if (answeredCount === total) {
+        showSummaryScreen();
+        return;
+      }
+
+      // Tìm câu tiếp theo chưa làm (nếu người chơi nhảy cóc trước đó)
+      if (gameState.currentIdx < total - 1) {
+        gameState.currentIdx += 1;
+      } else {
+        const firstUnanswered = gameState.questions.findIndex((_, i) => !gameState.answersRecord[i]);
+        if (firstUnanswered !== -1) {
+          gameState.currentIdx = firstUnanswered;
+        }
+      }
+
+      renderQuestion();
+    }
+
+    // Hiển thị màn hình tổng kết
+    function showSummaryScreen() {
+      const total = gameState.questions.length;
+      let correctCount = 0;
+      const wrongQuestionsList = [];
+
+      gameState.questions.forEach((q, idx) => {
+        const rec = gameState.answersRecord[idx];
+        if (rec && rec.isCorrect) {
+          correctCount += 1;
+        } else {
+          wrongQuestionsList.push(q);
+        }
+      });
+
+      const accuracy = Math.round((correctCount / total) * 100);
+
+      summaryPlayerName.textContent = gameState.playerName.toUpperCase();
+      finalScore.textContent = gameState.score.toLocaleString("vi-VN");
+      finalCorrect.textContent = `${correctCount}/${total}`;
+      finalAccuracy.textContent = `${accuracy}%`;
+      finalStreak.textContent = gameState.maxStreak;
+
+      // Xét danh hiệu
+      if (accuracy >= 90) {
+        medalEmoji.textContent = "🏆";
+        medalTitle.textContent = "BẬC THẦY SIÊU TRÍ TUỆ CÔNG NGHỆ 6";
+        medalTitle.className = "font-display text-xl sm:text-2xl font-black text-amber-300 mt-0.5";
+        medalSubtitle.textContent = "Tuyệt đỉnh! Em đã làm chủ trọn vẹn kiến thức Nhà ở, Dinh dưỡng và Trang phục.";
+      } else if (accuracy >= 70) {
+        medalEmoji.textContent = "🌟";
+        medalTitle.textContent = "CHUYÊN GIA ĐỜI SỐNG TÀI BA";
+        medalTitle.className = "font-display text-xl sm:text-2xl font-black text-emerald-300 mt-0.5";
+        medalSubtitle.textContent = "Rất giỏi! Em nắm vững đa số kiến thức trọng tâm Công nghệ 6.";
+      } else if (accuracy >= 50) {
+        medalEmoji.textContent = "🛡️";
+        medalTitle.textContent = "CHIẾN BINH TRI THỨC";
+        medalTitle.className = "font-display text-xl sm:text-2xl font-black text-sky-300 mt-0.5";
+        medalSubtitle.textContent = "Cố gắng rất tốt! Hãy bấm ôn lại các câu làm sai để đạt điểm tối đa nhé.";
+      } else {
+        medalEmoji.textContent = "🌱";
+        medalTitle.textContent = "NHÀ KHÁM PHÁ CHĂM CHỈ";
+        medalTitle.className = "font-display text-xl sm:text-2xl font-black text-rose-300 mt-0.5";
+        medalSubtitle.textContent = "Đừng nản lòng nhé! Hãy đọc kĩ phần giải thích bên dưới và thử sức lại nào.";
+      }
+
+      // Nút ôn lại các câu sai
+      if (wrongQuestionsList.length > 0) {
+        retryWrongBtn.classList.remove("hidden");
+        wrongTotalSpan.textContent = wrongQuestionsList.length;
+        retryWrongBtn.onclick = () => initGame(wrongQuestionsList, true);
+      } else {
+        retryWrongBtn.classList.add("hidden");
+      }
+
+      renderReviewCards("all");
+      switchView("summary");
+
+      if (accuracy >= 70) {
+        audio.fanfare();
+        launchConfetti();
+      }
+    }
+
+    // Vẽ danh sách xem lại từng câu hỏi
+    function renderReviewCards(filterMode = "all") {
+      reviewCardsContainer.innerHTML = "";
+
+      if (filterMode === "all") {
+        showAllReviewBtn.className = "px-3 py-1.5 rounded-xl bg-sky-500/25 text-sky-200 border border-sky-400/50 font-bold cursor-pointer";
+        showWrongReviewBtn.className = "px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 hover:border-rose-400/50 font-bold cursor-pointer";
+      } else {
+        showWrongReviewBtn.className = "px-3 py-1.5 rounded-xl bg-rose-500/25 text-rose-200 border border-rose-400/50 font-bold cursor-pointer";
+        showAllReviewBtn.className = "px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 hover:border-sky-400/50 font-bold cursor-pointer";
+      }
+
+      const entries = gameState.questions.map((q, idx) => ({
+        q,
+        rec: gameState.answersRecord[idx]
+      }));
+
+      const filtered = filterMode === "wrong"
+        ? entries.filter(item => item.rec && !item.rec.isCorrect)
+        : entries;
+
+      if (filtered.length === 0) {
+        reviewCardsContainer.innerHTML = `
+          <div class="text-center py-8 rounded-2xl bg-emerald-500/10 border border-emerald-400/30 text-emerald-300 font-bold">
+            🎉 Xuất sắc! Em không có câu nào làm sai cả!
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(({ q, rec }) => {
+        const isCorrect = rec && rec.isCorrect;
+        const userAns = rec ? rec.selected : "?";
+        const card = document.createElement("div");
+
+        card.className = isCorrect
+          ? "p-4 rounded-2xl bg-slate-900/80 border border-emerald-500/30"
+          : "p-4 rounded-2xl bg-rose-950/25 border border-rose-500/45";
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg ${isCorrect ? "bg-emerald-500/20 text-emerald-300" : "bg-rose-500/25 text-rose-300"}">
+              ${isCorrect ? "✓ ĐÚNG" : "✕ CẦN ÔN LẠI"} • Câu ${q.id} (${q.topic})
+            </span>
+          </div>
+          <p class="text-sm sm:text-base font-bold text-slate-100 mb-2.5">${q.question}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm mb-2.5">
+            <div class="p-2.5 rounded-xl ${isCorrect ? "bg-emerald-500/15 text-emerald-200 border border-emerald-400/30" : "bg-rose-500/15 text-rose-200 border border-rose-400/30"}">
+              <strong>Em chọn:</strong> ${userAns}. ${q.options[userAns] || ""}
+            </div>
+            ${!isCorrect ? `
+              <div class="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-200 border border-emerald-400/30">
+                <strong>Đáp án đúng:</strong> ${q.answer}. ${q.options[q.answer]}
+              </div>
+            ` : ""}
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+            <strong class="text-sky-300">💡 Giải thích:</strong> ${q.explanation}
+          </p>
+        `;
+        reviewCardsContainer.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 6. HIỆU ỨNG PHÁO HOA CHÚC MỪNG (CONFETTI)
+    // =========================================================================
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const pieces = [];
+      const palette = ["#10b981", "#38bdf8", "#f59e0b", "#f43f5e", "#a78bfa", "#fde047"];
+
+      for (let i = 0; i < 110; i++) {
+        pieces.push({
+          x: canvas.width * (0.15 + Math.random() * 0.7),
+          y: canvas.height * 0.42,
+          vx: (Math.random() - 0.5) * 12,
+          vy: (Math.random() - 0.8) * 13,
+          w: 6 + Math.random() * 6,
+          h: 4 + Math.random() * 5,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.2,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          alpha: 1
+        });
+      }
+
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let active = false;
+
+        pieces.forEach((p) => {
+          if (p.alpha <= 0) return;
+          active = true;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.28;
+          p.rot += p.vRot;
+          p.alpha -= 0.011;
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+
+        if (active) {
+          requestAnimationFrame(frame);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      frame();
+    }
+
+    // =========================================================================
+    // 7. GẮN SỰ KIỆN & PHÍM TẮT
+    // =========================================================================
+    startGameBtn.addEventListener("click", () => initGame());
+
+    nextStationBtn.addEventListener("click", goToNextStation);
+
+    backHomeBtn.addEventListener("click", () => {
+      audio.click();
+      switchView("welcome");
+    });
+
+    replayAllBtn.addEventListener("click", () => initGame());
+
+    showAllReviewBtn.addEventListener("click", () => renderReviewCards("all"));
+    showWrongReviewBtn.addEventListener("click", () => renderReviewCards("wrong"));
+
+    toggleMapBtn.addEventListener("click", () => {
+      audio.click();
+      gameState.mapVisible = !gameState.mapVisible;
+      stationMapWrapper.classList.toggle("hidden", !gameState.mapVisible);
+    });
+
+    soundBtn.addEventListener("click", () => {
+      audio.enabled = !audio.enabled;
+      if (audio.enabled) {
+        audio.click();
+        soundOnIcon.classList.remove("hidden");
+        soundOffIcon.classList.add("hidden");
+        soundText.textContent = "Âm thanh: Bật";
+      } else {
+        soundOnIcon.classList.add("hidden");
+        soundOffIcon.classList.remove("hidden");
+        soundText.textContent = "Âm thanh: Tắt";
+      }
+    });
+
+    // Hỗ trợ phím tắt A, B, C, D hoặc 1, 2, 3, 4 và Enter/Space
+    document.addEventListener("keydown", (e) => {
+      if (quizScreen.classList.contains("hidden")) return;
+      if (document.activeElement === studentNameInput) return;
+
+      const k = e.key.toUpperCase();
+      const map = {
+        "A": "A", "1": "A",
+        "B": "B", "2": "B",
+        "C": "C", "3": "C",
+        "D": "D", "4": "D"
+      };
+
+      const alreadyAnswered = Boolean(gameState.answersRecord[gameState.currentIdx]);
+
+      if (!alreadyAnswered && map[k]) {
+        e.preventDefault();
+        handleChooseOption(map[k]);
+      } else if (alreadyAnswered && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault();
+        goToNextStation();
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      const canvas = document.getElementById("confetti-canvas");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
